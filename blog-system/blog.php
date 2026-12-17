@@ -26,7 +26,7 @@ $topPosts = $postRepository->getTopPosts(7);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog - <?= $settings['title'] ?? 'Gitmag website' ?></title>
+    <title>Blog - <?= htmlspecialchars($settings['title'] ?? 'Gitmag website') ?></title>
     <link rel="stylesheet" href="./assets/css/style.css">
     <style>
         .category-filter {
@@ -59,15 +59,25 @@ $topPosts = $postRepository->getTopPosts(7);
             text-decoration: none;
             border-radius: 4px;
         }
+        .admin-login {
+            float: right;
+            margin-right: 20px;
+        }
+        .admin-login a {
+            color: #f38b8b;
+            text-decoration: none;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
     <main>
         <header>
-            <h1><?= $settings['title'] ?? 'Gitmag website' ?></h1>
-            <?php if ($settings['logo']): ?>
+            <h1><?= htmlspecialchars($settings['title'] ?? 'Gitmag website') ?></h1>
+            <?php if (!empty($settings['logo'])): ?>
             <div id="logo">
-                <img src="./assets/images/logo.png" alt="Gitmag">
+                <img src="./assets/images/<?= htmlspecialchars(basename($settings['logo'])) ?>"
+                     alt="<?= htmlspecialchars($settings['title'] ?? 'Logo') ?>">
             </div>
             <?php endif; ?>
         </header>
@@ -80,10 +90,11 @@ $topPosts = $postRepository->getTopPosts(7);
                 <li><a href="./contact.php">Contact us</a></li>
             </ul>
             <div class="admin-login">
-                <a href="./edit.php">Admin Panel</a>
+                <a href="./login.php">Admin Panel</a>
             </div>
             <form action="search.php" method="GET">
-                <input type="text" name="search" placeholder="Search your word">
+                <input type="text" name="search" placeholder="Search your word"
+                       value="<?= htmlspecialchars($_GET['search'] ?? '') ?>">
                 <input type="submit" value="Search">
             </form>
         </nav>
@@ -93,11 +104,11 @@ $topPosts = $postRepository->getTopPosts(7);
                     <h2>Top Posts</h2>
                     <ul>
                         <?php foreach ($topPosts as $post): ?>
-                        <li><a href="post.php?id=<?= $post['id'] ?>"><?= htmlspecialchars($post['title']) ?></a></li>
+                        <li><a href="post.php?id=<?= (int)$post['id'] ?>"><?= htmlspecialchars($post['title']) ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 </div>
-                
+
                 <div class="aside-box">
                     <h2>Categories</h2>
                     <ul>
@@ -117,7 +128,7 @@ $topPosts = $postRepository->getTopPosts(7);
                 </div>
 
                 <h1 style="margin-bottom: 20px;">
-                    <?= $category ? ucfirst($category) . ' Posts' : 'All Blog Posts' ?>
+                    <?= $category ? htmlspecialchars(ucfirst($category)) . ' Posts' : 'All Blog Posts' ?>
                 </h1>
 
                 <?php if (!empty($posts)): ?>
@@ -127,15 +138,17 @@ $topPosts = $postRepository->getTopPosts(7);
                             <h3><?= htmlspecialchars($post['title']) ?></h3>
                             <ul class="post-meta">
                                 <li>📅 <?= date('Y-m-d', strtotime($post['created_at'])) ?></li>
-                                <li>👁️ <?= $post['views'] ?> views</li>
-                                <li>🏷️ <?= ucfirst($post['category']) ?></li>
+                                <li>👁️ <?= (int)$post['views'] ?> views</li>
+                                <li>🏷️ <?= htmlspecialchars(ucfirst($post['category'])) ?></li>
                             </ul>
-                            <p><?= substr(strip_tags($post['content']), 0, 200) ?>...</p>
-                            <a href="post.php?id=<?= $post['id'] ?>" class="read-more">Read More →</a>
+                            <p><?= htmlspecialchars(substr(strip_tags($post['content']), 0, 200)) ?>...</p>
+                            <a href="post.php?id=<?= (int)$post['id'] ?>" class="read-more">Read More →</a>
                         </div>
-                        <?php if ($post['image']): ?>
+                        <?php if (!empty($post['image'])): ?>
                         <div class="image">
-                            <img src="./assets/images/<?= basename($post['image']) ?>" alt="<?= htmlspecialchars($post['title']) ?>" onerror="this.src='./assets/images/default.jpg'">
+                            <img src="./assets/images/<?= htmlspecialchars(basename($post['image'])) ?>"
+                                 alt="<?= htmlspecialchars($post['title']) ?>"
+                                 onerror="this.src='./assets/images/default.jpg'">
                         </div>
                         <?php endif; ?>
                         <div class="clearfix"></div>
@@ -165,7 +178,7 @@ $topPosts = $postRepository->getTopPosts(7);
             <div class="clearfix"></div>
         </section>
         <footer>
-            <p><?= $settings['footer'] ?? 'Copyright 2024 Gitmag Website. All rights reserved.' ?></p>
+            <p><?= htmlspecialchars($settings['footer'] ?? 'Copyright 2024 Gitmag Website. All rights reserved.') ?></p>
         </footer>
     </main>
 </body>
